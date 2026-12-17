@@ -1,0 +1,371 @@
+/* ------------------------------------------------------------------
+   Colors and fonts. Change a color here and it changes everywhere.
+   ------------------------------------------------------------------ */
+:root {
+  --text: #000000;        /* body text */
+  --link: #006852;        /* ITAM green: links */
+  --heading: #004d3d;     /* darker green: section titles and menu */
+  --name: #00332a;        /* darkest green: your name */
+  --rule: #e4e4e4;        /* thin line under the header */
+  --placeholder: #f3f5f4;
+
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+
+  --content-width: 46rem;
+  --header-h: 4.25rem;    /* updated by js/site.js to the real header height */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 1.25rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+/* ------------------------------------------------------------------
+   Small caps ("versalitas").
+   Montserrat on Google Fonts has no built-in small caps, so they are
+   drawn here: the first letter at full size, the rest as smaller
+   capitals that are a touch heavier so the strokes match.
+   ------------------------------------------------------------------ */
+.site-name .sc-word,
+.site-nav a,
+h2,
+h3 {
+  font-family: var(--sans);
+  text-transform: uppercase;
+  font-weight: 340;
+  letter-spacing: 0.09em;
+}
+
+.site-name .sc-word::first-letter,
+.site-nav a::first-letter,
+h2::first-letter,
+h3::first-letter {
+  font-size: 1.25em;
+  font-weight: 300;
+}
+
+/* ------------------------------------------------------------------
+   Links
+   ------------------------------------------------------------------ */
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 104, 82, 0.3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 0.15s ease;
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------
+   Header: always visible
+   ------------------------------------------------------------------ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #ffffff;
+  border-bottom: 1px solid var(--rule);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  min-height: var(--header-h);
+  padding: 0.75rem 2rem;
+}
+
+.site-name {
+  color: var(--name);
+  text-decoration: none;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.site-name .sc-word {
+  display: inline-block;
+  font-size: 0.8em;
+  font-weight: 420;
+}
+
+.site-name .sc-word::first-letter {
+  font-weight: 380;
+}
+
+.site-name:hover {
+  text-decoration: none;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  display: inline-block;
+  color: var(--heading);
+  font-size: 0.9rem;
+  text-decoration: none;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="true"] {
+  border-bottom-color: var(--heading);
+}
+
+/* ------------------------------------------------------------------
+   Page content
+   ------------------------------------------------------------------ */
+main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2rem;
+}
+
+section {
+  padding-top: 1.25rem;
+}
+
+/* Let the last section scroll up to just under the header, so every menu
+   link lands with its section at the top even while the page is short. */
+section:last-of-type {
+  min-height: calc(100vh - var(--header-h) - 1.25rem);
+}
+
+section + section {
+  margin-top: 2.5rem;
+}
+
+h2 {
+  color: var(--heading);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin: 0 0 1.25rem;
+}
+
+h3 {
+  color: var(--heading);
+  font-size: 1rem;
+  line-height: 1.3;
+  margin: 2rem 0 0.75rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+.label {
+  font-weight: 500;
+}
+
+.soon {
+  font-style: italic;
+}
+
+/* About: portrait on the left, bio on the right */
+.about-grid {
+  display: grid;
+  grid-template-columns: 12.5rem 1fr;
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--placeholder);
+}
+
+.bio p:last-child {
+  margin-bottom: 0;
+}
+
+/* Email fallback for visitors without JavaScript: the address is
+   stored backwards and turned around for display. */
+.reversed {
+  unicode-bidi: bidi-override;
+  direction: rtl;
+}
+
+/* ------------------------------------------------------------------
+   Research entries (built from data/papers.json)
+   ------------------------------------------------------------------ */
+.paper {
+  margin: 0 0 1.75rem;
+}
+
+.paper-title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.paper-title a {
+  color: var(--link);
+}
+
+.paper-meta,
+.paper-links {
+  margin: 0.1rem 0 0;
+}
+
+.paper-meta .status {
+  font-style: italic;
+}
+
+.paper-links a + a::before {
+  content: "|";
+  display: inline-block;
+  margin: 0 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.paper details {
+  margin-top: 0.35rem;
+}
+
+.paper summary {
+  cursor: pointer;
+  color: var(--link);
+  width: fit-content;
+}
+
+.paper details p {
+  margin: 0.5rem 0 0;
+  font-size: 1.05rem;
+}
+
+.paper figure {
+  margin: 0.75rem 0 0;
+}
+
+.paper figure img,
+.paper figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.paper figcaption {
+  font-size: 0.95rem;
+  font-style: italic;
+  margin-top: 0.35rem;
+}
+
+/* ------------------------------------------------------------------
+   Accessibility helpers
+   ------------------------------------------------------------------ */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 20;
+  background: #ffffff;
+  padding: 0.5rem 0.75rem;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* ------------------------------------------------------------------
+   Phones and narrow windows
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  body {
+    font-size: 1.125rem;
+  }
+
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    padding: 0.6rem 1.25rem 0.45rem;
+  }
+
+  .site-name {
+    font-size: 1.3rem;
+  }
+
+  .site-nav ul {
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .site-nav a {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+  }
+
+  main {
+    padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .portrait {
+    width: 10rem;
+  }
+}

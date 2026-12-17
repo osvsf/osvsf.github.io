@@ -1,0 +1,212 @@
+/* Site behaviour: header offset, current-section highlight, email, research list. */
+(function () {
+  "use strict";
+
+  var header = document.querySelector(".site-header");
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".site-nav a"));
+  var sections = navLinks
+    .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+    .filter(Boolean);
+
+  /* Keep the scroll offset equal to the real header height (it is taller on phones). */
+  function updateHeaderHeight() {
+    if (header) {
+      document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+    }
+  }
+
+  /* Underline the menu item of the section being read. */
+  function updateCurrentSection() {
+    /* A section is current once its top reaches the area just under the header. */
+    var offset = (header ? header.offsetHeight : 0) + 40;
+    var current = sections[0];
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= offset) {
+        current = section;
+      }
+    });
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (atBottom) {
+      current = sections[sections.length - 1];
+    }
+    navLinks.forEach(function (a) {
+      if (current && a.getAttribute("href") === "#" + current.id) {
+        a.setAttribute("aria-current", "true");
+      } else {
+        a.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        updateCurrentSection();
+        ticking = false;
+      });
+    }
+  }
+
+  /* Email: stored as base64 of the reversed address, rebuilt here so the
+     address never appears whole in the page source. */
+  function revealEmail() {
+    document.querySelectorAll(".email[data-e]").forEach(function (el) {
+      try {
+        var address = window.atob(el.getAttribute("data-e")).split("").reverse().join("");
+        var link = document.createElement("a");
+        link.href = "mailto:" + address;
+        link.textContent = address;
+        el.textContent = "";
+        el.appendChild(link);
+      } catch (e) {
+        /* leave the fallback text in place */
+      }
+    });
+  }
+
+  /* ---------------- Research list from data/papers.json ---------------- */
+
+  var GROUPS = [
+    { key: "working", title: "Working Papers" },
+    { key: "progress", title: "Work in Progress" },
+    { key: "published", title: "Publications" }
+  ];
+
+  function safeUrl(url) {
+    if (typeof url !== "string" || !url) return null;
+    var trimmed = url.trim();
+    if (/^(https?:)?\/\//i.test(trimmed) || /^[\w.\/-][^:]*$/.test(trimmed)) {
+      return trimmed;
+    }
+    return null; /* refuse javascript: and other schemes */
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function linkOrText(text, url) {
+    var href = safeUrl(url);
+    if (!href) return document.createTextNode(text);
+    var a = el("a", null, text);
+    a.href = href;
+    return a;
+  }
+
+  function renderPaper(p) {
+    var article = el("article", "paper");
+
+    var title = el("p", "paper-title");
+    title.appendChild(linkOrText(p.title || "Untitled", p.url));
+    article.appendChild(title);
+
+    var meta = el("p", "paper-meta");
+    var parts = 0;
+    if (Array.isArray(p.coauthors) && p.coauthors.length) {
+      meta.appendChild(document.createTextNode("with "));
+      p.coauthors.forEach(function (c, i) {
+        if (i > 0) {
+          meta.appendChild(document.createTextNode(i === p.coauthors.length - 1 ? " and " : ", "));
+        }
+        meta.appendChild(linkOrText(c.name || "", c.url));
+      });
+      parts++;
+    }
+    [p.venue, p.year].forEach(function (v) {
+      if (v) {
+        if (parts) meta.appendChild(document.createTextNode(" · "));
+        meta.appendChild(document.createTextNode(String(v)));
+        parts++;
+      }
+    });
+    if (p.status) {
+      if (parts) meta.appendChild(document.createTextNode(" · "));
+      meta.appendChild(el("span", "status", p.status));
+      parts++;
+    }
+    if (parts) article.appendChild(meta);
+
+    if (Array.isArray(p.links) && p.links.length) {
+      var links = el("p", "paper-links");
+      p.links.forEach(function (l) {
+        var href = safeUrl(l.url);
+        if (href) {
+          var a = el("a", null, l.label || "Link");
+          a.href = href;
+          links.appendChild(a);
+        }
+      });
+      if (links.childNodes.length) article.appendChild(links);
+    }
+
+    if (p.abstract) {
+      var details = el("details");
+      details.appendChild(el("summary", null, "Abstract"));
+      details.appendChild(el("p", null, p.abstract));
+      article.appendChild(details);
+    }
+
+    if (p.media && safeUrl(p.media.src)) {
+      var figure = el("figure");
+      var src = safeUrl(p.media.src);
+      var media;
+      if (p.media.type === "video") {
+        media = document.createElement("video");
+        media.src = src;
+        media.controls = true;
+        media.muted = true;
+        media.loop = true;
+        media.playsInline = true;
+        media.preload = "metadata";
+      } else {
+        media = document.createElement("img");
+        media.src = src;
+        media.alt = p.media.alt || p.media.caption || "";
+        media.loading = "lazy";
+      }
+      figure.appendChild(media);
+      if (p.media.caption) figure.appendChild(el("figcaption", null, p.media.caption));
+      article.appendChild(figure);
+    }
+
+    return article;
+  }
+
+  function loadPapers() {
+    var box = document.getElementById("papers");
+    if (!box || !window.fetch) return;
+    fetch(box.getAttribute("data-src"), { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var papers = data && Array.isArray(data.papers) ? data.papers : [];
+        if (!papers.length) return; /* keep "Coming soon" */
+        var frag = document.createDocumentFragment();
+        GROUPS.forEach(function (g) {
+          var items = papers.filter(function (p) { return (p.group || "working") === g.key; });
+          if (!items.length) return;
+          frag.appendChild(el("h3", null, g.title));
+          items.forEach(function (p) { frag.appendChild(renderPaper(p)); });
+        });
+        box.textContent = "";
+        box.appendChild(frag);
+        updateCurrentSection();
+      })
+      .catch(function () { /* keep "Coming soon" */ });
+  }
+
+  updateHeaderHeight();
+  updateCurrentSection();
+  revealEmail();
+  loadPapers();
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", function () {
+    updateHeaderHeight();
+    updateCurrentSection();
+  });
+})();
