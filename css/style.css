@@ -9,7 +9,7 @@
   --rule: #e4e4e4;        /* thin line under the header */
   --placeholder: #f3f5f4;
 
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --sans: "Montserrat", "Helvetica Neue", Arial, sans-serif;
 
   --content-width: 46rem;
@@ -37,10 +37,9 @@ body {
   margin: 0;
   background: #ffffff;
   color: var(--text);
-  font-family: var(--serif);
-  font-size: 1.1875rem;
-  line-height: 1.6;
-  font-optical-sizing: auto;
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
   text-rendering: optimizeLegibility;
 }
 
@@ -279,7 +278,7 @@ p {
 
 .paper details p {
   margin: 0.5rem 0 0;
-  font-size: 1.05rem;
+  font-size: 0.97rem;
 }
 
 .paper figure {
@@ -294,7 +293,7 @@ p {
 }
 
 .paper figcaption {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-style: italic;
   margin-top: 0.35rem;
 }
@@ -332,7 +331,7 @@ p {
    ------------------------------------------------------------------ */
 @media (max-width: 640px) {
   body {
-    font-size: 1.125rem;
+    font-size: 1rem;
   }
 
   .header-inner {
