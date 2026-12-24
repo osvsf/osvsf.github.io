@@ -72,14 +72,16 @@
   }
 
   /* Era portraits: pointing at (or focusing) an institution in the bio shows
-     img/eras/<data-era>.jpg. Touch screens have no hover, so tapping the
-     portrait steps through the eras. An era joins in only once its photo loads. */
+     img/eras/<data-era>.jpg, or the main portrait for data-era="main". Touch
+     screens have no hover, so tapping the portrait steps through the eras. An
+     era joins in only once its photo loads. */
   function setUpEraPortraits() {
     var frame = document.querySelector(".portrait-frame");
     var portrait = frame && frame.querySelector(".portrait");
     if (!portrait) return;
 
-    var eras = [];      /* those with a photo, in the order of the bio */
+    var eras = [];      /* those with their own photo, in the order of the bio */
+    var mainEras = [];  /* those that use the main portrait */
     var picked = null;  /* chosen by tapping; stays until changed */
     var pointed = null; /* under the mouse or focused; temporary */
     var nextButton = null;
@@ -88,6 +90,8 @@
       var shown = pointed || picked;
       eras.forEach(function (era) {
         era.image.classList.toggle("is-shown", era === shown);
+      });
+      eras.concat(mainEras).forEach(function (era) {
         era.trigger.classList.toggle("is-active", era === shown);
       });
     }
@@ -109,12 +113,15 @@
     }
 
     function addEra(era) {
-      var trigger = era.trigger;
       eras.push(era);
       eras.sort(function (a, b) { return a.order - b.order; });
       if (!nextButton) addNextButton();
       frame.insertBefore(era.image, nextButton);
+      listen(era);
+    }
 
+    function listen(era) {
+      var trigger = era.trigger;
       function point() { pointed = era; update(); }
       function unpoint() {
         if (pointed === era) { pointed = null; update(); }
@@ -134,6 +141,12 @@
     }
 
     document.querySelectorAll("[data-era]").forEach(function (trigger, order) {
+      if (trigger.getAttribute("data-era") === "main") {
+        var main = { trigger: trigger };
+        mainEras.push(main);
+        listen(main);
+        return;
+      }
       var image = el("img", "portrait portrait-era");
       image.alt = portrait.alt + ", " + trigger.textContent + " era";
       image.addEventListener("load", function () {

@@ -10,7 +10,7 @@ It is plain HTML, CSS and a little JavaScript: there is no build step, and any c
 | `css/style.css` | Layout, fonts and colors (the colors are at the top) |
 | `js/site.js` | Current-section highlight in the menu, email protection, era portraits, Research list |
 | `data/papers.json` | Research entries; while the list is empty the page has no Research section |
-| `img/portrait.jpg` | Portrait (currently a placeholder with initials) |
+| `img/portrait.jpg` | Main portrait, also the UC Santa Cruz one |
 | `img/eras/` | Portraits from each era, shown when pointing at an institution in the bio |
 | `img/favicon.svg` | Browser tab icon |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
@@ -23,12 +23,12 @@ It is plain HTML, CSS and a little JavaScript: there is no build step, and any c
 crop of about 600 × 800 pixels works best; other shapes are cropped to 3:4 automatically.
 
 **Era portraits.** Pointing at an institution in the bio swaps the portrait for the one from that
-era; on a phone, tapping the portrait steps through them. Add the photos to `img/eras/` (same 3:4 crop)
-with exactly these names:
+era; on a phone, tapping the portrait steps through them. The photos have the same 3:4 crop
+and exactly these names:
 
 | Institution | Photo |
 | --- | --- |
-| UC Santa Cruz | `img/eras/ucsc.jpg` |
+| UC Santa Cruz | `img/portrait.jpg` (the main portrait, marked `data-era="main"`) |
 | Global Poverty Research Lab | `img/eras/gprl.jpg` |
 | ITAM | `img/eras/itam.jpg` |
 | Ministry of Finance | `img/eras/ministry.jpg` |
