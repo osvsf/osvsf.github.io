@@ -6,10 +6,10 @@ It is plain HTML, CSS and a little JavaScript: there is no build step, and any c
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | The page: header, About (bio), Research, Teaching, Contact |
+| `index.html` | The page: header, About (bio), Contact |
 | `css/style.css` | Layout, fonts and colors (the colors are at the top) |
 | `js/site.js` | Current-section highlight in the menu, email protection, Research list |
-| `data/papers.json` | Research entries; while the list is empty the page shows "Coming soon" |
+| `data/papers.json` | Research entries; while the list is empty the page has no Research section |
 | `img/portrait.jpg` | Portrait (currently a placeholder with initials) |
 | `img/favicon.svg` | Browser tab icon |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
@@ -35,9 +35,16 @@ which is what visitors without JavaScript see.
 **Colors.** Change the variables at the top of `css/style.css`: `--link` (ITAM green), `--heading`
 and `--name`.
 
+## Adding a section
+
+Only sections with content are on the page. To add one (for example Teaching), put a
+`<section id="teaching" aria-labelledby="teaching-title">` with its `<h2 id="teaching-title">` in
+`index.html`, and a matching `<li><a href="#teaching">Teaching</a></li>` in the menu at the top.
+
 ## Adding research
 
-Add entries to `data/papers.json`. Each entry goes in one of three groups, shown in this order:
+Add entries to `data/papers.json`. The Research section and its menu link appear on their own, between
+About and Contact, once the list has at least one paper. Each entry goes in one of three groups, shown in this order:
 `working` (Working Papers), `progress` (Work in Progress) and `published` (Publications).
 
 ```json
