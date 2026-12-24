@@ -3,10 +3,15 @@
   "use strict";
 
   var header = document.querySelector(".site-header");
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".site-nav a"));
-  var sections = navLinks
-    .map(function (a) { return document.querySelector(a.getAttribute("href")); })
-    .filter(Boolean);
+  var navLinks = [];
+  var sections = [];
+
+  function readMenu() {
+    navLinks = Array.prototype.slice.call(document.querySelectorAll(".site-nav a"));
+    sections = navLinks
+      .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+      .filter(Boolean);
+  }
 
   /* Keep the scroll offset equal to the real header height (it is taller on phones). */
   function updateHeaderHeight() {
@@ -177,14 +182,43 @@
     return article;
   }
 
+  /* Add the Research section and its menu link, both just before Contact. */
+  function addResearchSection(content) {
+    var contact = document.getElementById("contact");
+    var contactLink = document.querySelector('.site-nav a[href="#contact"]');
+    if (!contact || !contactLink) return;
+
+    var section = el("section");
+    section.id = "research";
+    section.setAttribute("aria-labelledby", "research-title");
+    var heading = el("h2", null, "Research");
+    heading.id = "research-title";
+    section.appendChild(heading);
+    section.appendChild(content);
+    contact.parentNode.insertBefore(section, contact);
+
+    var item = el("li");
+    var link = el("a", null, "Research");
+    link.href = "#research";
+    item.appendChild(link);
+    var contactItem = contactLink.parentNode;
+    contactItem.parentNode.insertBefore(item, contactItem);
+
+    readMenu();
+    updateHeaderHeight();
+    updateCurrentSection();
+
+    /* The browser looked for #research before the section existed. */
+    if (window.location.hash === "#research") section.scrollIntoView();
+  }
+
   function loadPapers() {
-    var box = document.getElementById("papers");
-    if (!box || !window.fetch) return;
-    fetch(box.getAttribute("data-src"), { cache: "no-cache" })
+    if (!window.fetch) return;
+    fetch("data/papers.json", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         var papers = data && Array.isArray(data.papers) ? data.papers : [];
-        if (!papers.length) return; /* keep "Coming soon" */
+        if (!papers.length) return; /* no papers, no Research section */
         var frag = document.createDocumentFragment();
         GROUPS.forEach(function (g) {
           var items = papers.filter(function (p) { return (p.group || "working") === g.key; });
@@ -192,13 +226,12 @@
           frag.appendChild(el("h3", null, g.title));
           items.forEach(function (p) { frag.appendChild(renderPaper(p)); });
         });
-        box.textContent = "";
-        box.appendChild(frag);
-        updateCurrentSection();
+        if (frag.childNodes.length) addResearchSection(frag);
       })
-      .catch(function () { /* keep "Coming soon" */ });
+      .catch(function () { /* list unavailable: leave the section out */ });
   }
 
+  readMenu();
   updateHeaderHeight();
   updateCurrentSection();
   revealEmail();
