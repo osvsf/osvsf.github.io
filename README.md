@@ -8,9 +8,10 @@ It is plain HTML, CSS and a little JavaScript: there is no build step, and any c
 | --- | --- |
 | `index.html` | The page: header, About (bio), Contact |
 | `css/style.css` | Layout, fonts and colors (the colors are at the top) |
-| `js/site.js` | Current-section highlight in the menu, email protection, Research list |
+| `js/site.js` | Current-section highlight in the menu, email protection, era portraits, Research list |
 | `data/papers.json` | Research entries; while the list is empty the page has no Research section |
 | `img/portrait.jpg` | Portrait (currently a placeholder with initials) |
+| `img/eras/` | Portraits from each era, shown when pointing at an institution in the bio |
 | `img/favicon.svg` | Browser tab icon |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
@@ -20,6 +21,22 @@ It is plain HTML, CSS and a little JavaScript: there is no build step, and any c
 
 **Portrait.** Replace `img/portrait.jpg` with your photo, keeping the same file name. A 3:4 portrait
 crop of about 600 × 800 pixels works best; other shapes are cropped to 3:4 automatically.
+
+**Era portraits.** Pointing at an institution in the bio swaps the portrait for the one from that
+era; on a phone, tapping the portrait steps through them. Add the photos to `img/eras/` (same 3:4 crop)
+with exactly these names:
+
+| Institution | Photo |
+| --- | --- |
+| UC Santa Cruz | `img/eras/ucsc.jpg` |
+| Global Poverty Research Lab | `img/eras/gprl.jpg` |
+| ITAM | `img/eras/itam.jpg` |
+| Ministry of Finance | `img/eras/ministry.jpg` |
+| UNAM | `img/eras/unam.jpg` |
+
+An institution without a photo simply does nothing. When editing the bio, keep the `data-era="..."`
+part around each institution; to add another, put `<span data-era="name">` around its text and add
+`img/eras/name.jpg`.
 
 **Email.** The address is stored backwards and base64-encoded in the `data-e` attribute of the Contact
 section, and `js/site.js` turns it into a normal link in the browser. To change it, run this in a

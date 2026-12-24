@@ -1,4 +1,4 @@
-/* Site behaviour: header offset, current-section highlight, email, research list. */
+/* Site behaviour: header offset, current-section highlight, email, era portraits, research list. */
 (function () {
   "use strict";
 
@@ -68,6 +68,78 @@
       } catch (e) {
         /* leave the fallback text in place */
       }
+    });
+  }
+
+  /* Era portraits: pointing at (or focusing) an institution in the bio shows
+     img/eras/<data-era>.jpg. Touch screens have no hover, so tapping the
+     portrait steps through the eras. An era joins in only once its photo loads. */
+  function setUpEraPortraits() {
+    var frame = document.querySelector(".portrait-frame");
+    var portrait = frame && frame.querySelector(".portrait");
+    if (!portrait) return;
+
+    var eras = [];      /* those with a photo, in the order of the bio */
+    var picked = null;  /* chosen by tapping; stays until changed */
+    var pointed = null; /* under the mouse or focused; temporary */
+    var nextButton = null;
+
+    function update() {
+      var shown = pointed || picked;
+      eras.forEach(function (era) {
+        era.image.classList.toggle("is-shown", era === shown);
+        era.trigger.classList.toggle("is-active", era === shown);
+      });
+    }
+
+    function pick(era) {
+      picked = era;
+      pointed = null;
+      update();
+    }
+
+    function addNextButton() {
+      nextButton = el("button", "portrait-next");
+      nextButton.type = "button";
+      nextButton.setAttribute("aria-label", "Show a portrait from another era");
+      nextButton.addEventListener("click", function () {
+        pick(eras[eras.indexOf(picked) + 1] || null); /* after the last, the main portrait */
+      });
+      frame.appendChild(nextButton);
+    }
+
+    function addEra(era) {
+      var trigger = era.trigger;
+      eras.push(era);
+      eras.sort(function (a, b) { return a.order - b.order; });
+      if (!nextButton) addNextButton();
+      frame.insertBefore(era.image, nextButton);
+
+      function point() { pointed = era; update(); }
+      function unpoint() {
+        if (pointed === era) { pointed = null; update(); }
+      }
+      trigger.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "touch") point();
+      });
+      trigger.addEventListener("pointerleave", unpoint);
+      trigger.addEventListener("focus", function () {
+        if (trigger.matches(":focus-visible")) point();
+      });
+      trigger.addEventListener("blur", unpoint);
+      if (trigger.tagName !== "A") {
+        trigger.addEventListener("click", function () { pick(picked === era ? null : era); });
+      }
+      if (trigger.matches(":hover") && window.matchMedia("(hover: hover)").matches) point();
+    }
+
+    document.querySelectorAll("[data-era]").forEach(function (trigger, order) {
+      var image = el("img", "portrait portrait-era");
+      image.alt = portrait.alt + ", " + trigger.textContent + " era";
+      image.addEventListener("load", function () {
+        addEra({ trigger: trigger, image: image, order: order });
+      });
+      image.src = "img/eras/" + trigger.getAttribute("data-era") + ".jpg";
     });
   }
 
@@ -236,6 +308,12 @@
   updateCurrentSection();
   revealEmail();
   loadPapers();
+  /* After the page itself, so the extra photos never slow it down. */
+  if (document.readyState === "complete") {
+    setUpEraPortraits();
+  } else {
+    window.addEventListener("load", setUpEraPortraits);
+  }
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", function () {
