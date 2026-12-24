@@ -4,8 +4,8 @@
 :root {
   --text: #000000;        /* body text */
   --link: #006852;        /* ITAM green: links */
-  --heading: #004d3d;     /* darker green: section titles and menu */
-  --name: #00332a;        /* darkest green: your name */
+  --heading: #001f18;     /* near-black green: section titles and menu */
+  --name: #001f18;        /* near-black green: your name */
   --rule: #e4e4e4;        /* thin line under the header */
   --placeholder: #f3f5f4;
 
