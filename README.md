@@ -19,11 +19,13 @@ It is plain HTML, CSS and a little JavaScript: there is no build step, and any c
 
 **Bio.** Edit the paragraphs inside `<section id="about">` in `index.html`.
 
-**Portrait.** Replace `img/portrait.jpg` with your photo, keeping the same file name. A 3:4 portrait
-crop of about 600 × 800 pixels works best; other shapes are cropped to 3:4 automatically.
+**Portrait.** Replace `img/portrait.jpg` with your photo, keeping the same file name. It is shown
+as an upright oval: a 9:14 crop of about 630 × 980 pixels works best, with the head clear of the corners.
+Other shapes are cropped automatically.
 
 **Era portraits.** Pointing at an institution in the bio swaps the portrait for the one from that
-era; on a phone, tapping the portrait steps through them. The photos have the same 3:4 crop
+era; on a phone, tapping the portrait steps through them. They are shown
+in black and white automatically, so color photos are fine. The photos have the same 9:14 crop
 and exactly these names:
 
 | Institution | Photo |
