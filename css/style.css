@@ -243,27 +243,6 @@ p {
   visibility: visible;
 }
 
-/* Covers the portrait so a tap or key press moves to the next era. */
-.portrait-next {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.portrait-next:focus-visible {
-  outline: none;
-}
-
-/* The frame clips what is inside it, so it draws the focus ring itself. */
-.portrait-frame:has(.portrait-next:focus-visible) {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-}
-
 [data-era] {
   border-radius: 2px;
   transition: background-color 0.25s ease, text-decoration-color 0.15s ease;

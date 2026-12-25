@@ -24,7 +24,7 @@ as an upright oval: a 9:14 crop of about 630 × 980 pixels works best, with the 
 Other shapes are cropped automatically.
 
 **Era portraits.** Pointing at an institution in the bio swaps the portrait for the one from that
-era; on a phone, tapping the portrait steps through them. They are shown
+era. This works only with a mouse; on phones and tablets the main portrait always stays. They are shown
 in black and white automatically, so color photos are fine. The photos have the same 9:14 crop
 and exactly these names:
 
