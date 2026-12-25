@@ -210,25 +210,29 @@ p {
   align-items: start;
 }
 
+/* The frame gives every portrait the same oval shape. */
 .portrait-frame {
   position: relative;
+  overflow: hidden;
+  border-radius: 50%;
 }
 
 .portrait {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 9 / 14;
   object-fit: cover;
   background: var(--placeholder);
 }
 
 /* Portraits from each era sit on top of the main one and fade in
-   (js/site.js adds them). */
+   (js/site.js adds them), always in black and white. */
 .portrait-era {
   position: absolute;
   inset: 0;
   height: 100%;
+  filter: grayscale(1);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.25s ease, visibility 0.25s;
@@ -251,6 +255,11 @@ p {
 }
 
 .portrait-next:focus-visible {
+  outline: none;
+}
+
+/* The frame clips what is inside it, so it draws the focus ring itself. */
+.portrait-frame:has(.portrait-next:focus-visible) {
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }
