@@ -8,6 +8,7 @@
   --name: #001f18;        /* near-black green: your name */
   --rule: #e4e4e4;        /* thin line under the header */
   --placeholder: #f3f5f4;
+  --era: #e3eeea;         /* tint behind the institution whose portrait is showing */
 
   --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --sans: "Montserrat", "Helvetica Neue", Arial, sans-serif;
@@ -209,6 +210,10 @@ p {
   align-items: start;
 }
 
+.portrait-frame {
+  position: relative;
+}
+
 .portrait {
   display: block;
   width: 100%;
@@ -216,6 +221,54 @@ p {
   aspect-ratio: 3 / 4;
   object-fit: cover;
   background: var(--placeholder);
+}
+
+/* Portraits from each era sit on top of the main one and fade in
+   (js/site.js adds them). */
+.portrait-era {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s;
+}
+
+.portrait-era.is-shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Covers the portrait so a tap or key press moves to the next era. */
+.portrait-next {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.portrait-next:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+[data-era] {
+  border-radius: 2px;
+  transition: background-color 0.25s ease, text-decoration-color 0.15s ease;
+}
+
+[data-era].is-active {
+  background-color: var(--era);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-era,
+  [data-era] {
+    transition: none;
+  }
 }
 
 .bio p:last-child {
@@ -359,7 +412,7 @@ p {
     gap: 1.5rem;
   }
 
-  .portrait {
+  .portrait-frame {
     width: 10rem;
   }
 }
