@@ -71,88 +71,42 @@
     });
   }
 
-  /* Era portraits: pointing at (or focusing) an institution in the bio shows
-     img/eras/<data-era>.jpg, or the main portrait for data-era="main". Touch
-     screens have no hover, so tapping the portrait steps through the eras. An
-     era joins in only once its photo loads. */
+  /* Era portraits: pointing the mouse at an institution in the bio shows
+     img/eras/<data-era>.jpg, or the main portrait for data-era="main".
+     Phones and tablets have no mouse, so there the feature is off and the
+     extra photos are not downloaded. */
   function setUpEraPortraits() {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     var frame = document.querySelector(".portrait-frame");
     var portrait = frame && frame.querySelector(".portrait");
     if (!portrait) return;
 
-    var eras = [];      /* those with their own photo, in the order of the bio */
-    var mainEras = [];  /* those that use the main portrait */
-    var picked = null;  /* chosen by tapping; stays until changed */
-    var pointed = null; /* under the mouse or focused; temporary */
-    var nextButton = null;
-
-    function update() {
-      var shown = pointed || picked;
-      eras.forEach(function (era) {
-        era.image.classList.toggle("is-shown", era === shown);
-      });
-      eras.concat(mainEras).forEach(function (era) {
-        era.trigger.classList.toggle("is-active", era === shown);
-      });
-    }
-
-    function pick(era) {
-      picked = era;
-      pointed = null;
-      update();
-    }
-
-    function addNextButton() {
-      nextButton = el("button", "portrait-next");
-      nextButton.type = "button";
-      nextButton.setAttribute("aria-label", "Show a portrait from another era");
-      nextButton.addEventListener("click", function () {
-        pick(eras[eras.indexOf(picked) + 1] || null); /* after the last, the main portrait */
-      });
-      frame.appendChild(nextButton);
-    }
-
-    function addEra(era) {
-      eras.push(era);
-      eras.sort(function (a, b) { return a.order - b.order; });
-      if (!nextButton) addNextButton();
-      frame.insertBefore(era.image, nextButton);
-      listen(era);
-    }
-
-    function listen(era) {
-      var trigger = era.trigger;
-      function point() { pointed = era; update(); }
-      function unpoint() {
-        if (pointed === era) { pointed = null; update(); }
+    function listen(trigger, image) {
+      function show(on) {
+        trigger.classList.toggle("is-active", on);
+        if (image) image.classList.toggle("is-shown", on);
       }
       trigger.addEventListener("pointerenter", function (e) {
-        if (e.pointerType !== "touch") point();
+        if (e.pointerType !== "touch") show(true);
       });
-      trigger.addEventListener("pointerleave", unpoint);
-      trigger.addEventListener("focus", function () {
-        if (trigger.matches(":focus-visible")) point();
-      });
-      trigger.addEventListener("blur", unpoint);
-      if (trigger.tagName !== "A") {
-        trigger.addEventListener("click", function () { pick(picked === era ? null : era); });
-      }
-      if (trigger.matches(":hover") && window.matchMedia("(hover: hover)").matches) point();
+      trigger.addEventListener("pointerleave", function () { show(false); });
+      if (trigger.matches(":hover")) show(true);
     }
 
-    document.querySelectorAll("[data-era]").forEach(function (trigger, order) {
-      if (trigger.getAttribute("data-era") === "main") {
-        var main = { trigger: trigger };
-        mainEras.push(main);
-        listen(main);
+    document.querySelectorAll("[data-era]").forEach(function (trigger) {
+      var era = trigger.getAttribute("data-era");
+      if (era === "main") {
+        listen(trigger, null);
         return;
       }
       var image = el("img", "portrait portrait-era");
       image.alt = portrait.alt + ", " + trigger.textContent + " era";
+      /* An era joins in only once its photo loads. */
       image.addEventListener("load", function () {
-        addEra({ trigger: trigger, image: image, order: order });
+        frame.appendChild(image);
+        listen(trigger, image);
       });
-      image.src = "img/eras/" + trigger.getAttribute("data-era") + ".jpg";
+      image.src = "img/eras/" + era + ".jpg";
     });
   }
 
