@@ -14,7 +14,9 @@
   --sans: "Montserrat", "Helvetica Neue", Arial, sans-serif;
 
   --content-width: 46rem;
-  --header-h: 4.25rem;    /* updated by js/site.js to the real header height */
+  --header-min: 4.25rem;  /* smallest height of the header */
+  --header-h: 4.25rem;    /* real header height, measured by js/site.js; only for
+                             scroll offsets, never to size the header itself */
 }
 
 *,
@@ -107,7 +109,7 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 1rem 2rem;
-  min-height: var(--header-h);
+  min-height: var(--header-min);
   padding: 0.75rem 2rem;
 }
 
